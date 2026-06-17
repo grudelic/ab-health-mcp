@@ -26,7 +26,7 @@ export const CURATED_MCPS: McpServerConfig[] = [
   {
     id: "ab-health",
     name: "Alberta Health Records",
-    description: "Access My Health Records and AHS MyChart data (lab results, medications, immunizations, vitals, imaging, visits)",
+    description: "Access My Health Records and AHS MyChart data, plus Alberta care-navigation tools for accommodation and continuing-care guidance",
     category: "health",
     url: "http://localhost:3001/mcp",
     transport: "http",
@@ -34,7 +34,7 @@ export const CURATED_MCPS: McpServerConfig[] = [
     requiresAuth: true,
     authType: "none",
     canadianHosted: true,
-    toolCount: 44,
+    toolCount: 49,
     iconEmoji: "🏥",
   },
   {

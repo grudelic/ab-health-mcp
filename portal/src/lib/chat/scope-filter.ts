@@ -13,7 +13,7 @@ export interface ScopeFilterResult {
 
 /** Canned redirect shown to users when the classifier short-circuits the request. */
 export const OFF_TOPIC_REDIRECT =
-  "I can only help with your Alberta health records. Try asking about your labs, medications, vitals, immunizations, or appointments.";
+  "I can only help with your Alberta health records or Alberta care navigation. Try asking about your labs, medications, vitals, immunizations, appointments, or accommodation needs.";
 
 const OFF_TOPIC_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
   // Creative writing

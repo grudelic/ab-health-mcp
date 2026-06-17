@@ -6,7 +6,7 @@ All thresholds live in `src/lib/chat/limits.ts` — edit that file to tune witho
 ## Layer 1 — System Prompt Hard-Scoping
 
 `route.ts` includes an explicit refusal directive in the system prompt.
-The LLM will politely decline any request that is not about the user's Alberta health records.
+The LLM will politely decline any request that is not about the user's Alberta health records or Alberta care-navigation/accommodation guidance tied to health needs.
 
 ## Layer 2 — Pre-LLM Off-Topic Short-Circuit (`scope-filter.ts`)
 

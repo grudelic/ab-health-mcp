@@ -27,7 +27,7 @@ The MCP server authenticates with Alberta's SSO (shared across both portals), fe
 
 ### Try It First — Demo Mode
 
-Don't have an Alberta account? Want to see what the extension can do before signing in? **Demo mode** uses a realistic, multi-person sample family so you can explore all 48 tools without any credentials.
+Don't have an Alberta account? Want to see what the extension can do before signing in? **Demo mode** uses a realistic, multi-person sample family so you can explore all 49 tools without any credentials.
 
 After installing the extension, try this conversation:
 
@@ -154,7 +154,7 @@ Claude Desktop ──HTTPS──▶ MCP Server (Azure Canada Central) ──REST
 - **Session:** Zero server-side storage — SSO cookies are encrypted into the OAuth access token itself. The server is fully stateless.
 - **Infrastructure:** Azure Container Apps (Canada Central) — HIA/POPA compliant
 
-Both modes share the same 48 tools and session keepalive logic. Session timeout is ~10 minutes per system. Tools auto-keepalive both MHR and MyChart on each call.
+Both modes share the same 49 tools and session keepalive logic. Session timeout is ~10 minutes per system. Tools auto-keepalive both MHR and MyChart on each call.
 
 ### Auth Flow
 
@@ -176,7 +176,7 @@ myhealthrecords.alberta.ca
 
 Puppeteer handles this automatically. The persistent browser profile at `~/.mhr-records/browser-profile` preserves SSO cookies across sessions, enabling auto-login without re-entering credentials.
 
-## Tools (48)
+## Tools (49)
 
 ### Session Management
 
@@ -251,6 +251,7 @@ Search Alberta's public provider directory at `albertafindaprovider.ca`. These t
 | `search_provider_by_name` | Look up doctors and nurse practitioners by name (partial OK) |
 | `find_provider_by_language` | Find clinics with at least one provider who speaks a specific language (Mandarin, Punjabi, Arabic, Spanish, French, etc.) near a location |
 | `get_provider_details` | Full details for a specific clinic, physician, or nurse practitioner by ID |
+| `find_accommodation` | Turn dementia, accessibility, daily-living, nursing, and location needs into Alberta navigator accommodation guidance, suggested questionnaire answers, and likely continuing-care accommodation types |
 
 ### Example Queries
 
@@ -258,6 +259,8 @@ Search Alberta's public provider directory at `albertafindaprovider.ca`. These t
 - "Show me how my blood work has changed over the past year"
 - "Am I up to date on my vaccinations?"
 - "Download my latest ECG report"
+- "Help me find accommodation in Edmonton for someone with dementia who needs wheelchair access"
+- "Use the Alberta navigator to figure out what kind of care home my mom may need based on her health status"
 - "Explain my most recent lab results in plain language"
 - "Show me my upcoming appointments from MyChart"
 - "What medications am I on according to AHS Connect Care?"
@@ -275,7 +278,7 @@ Search Alberta's public provider directory at `albertafindaprovider.ca`. These t
 ```
 ab-health-mcp/
 ├── src/
-│   ├── index.ts                    # MCP server entry point (stdio transport, 48 tools)
+│   ├── index.ts                    # MCP server entry point (stdio transport, 49 tools)
 │   ├── types.ts                    # TypeScript interfaces for API responses
 │   ├── api/
 │   │   ├── auth-client.ts          # Puppeteer SSO auth with stealth measures
@@ -289,7 +292,7 @@ ab-health-mcp/
 │   │   └── content-helpers.ts      # PDF text extraction + image rendering (mupdf WASM)
 │   ├── server/
 │   │   ├── http-index.ts           # HTTP entry point with OAuth 2.1 + portal modes
-│   │   ├── create-server.ts        # MCP server factory (registers all 48 tools with schemas)
+│   │   ├── create-server.ts        # MCP server factory (registers all 49 tools with schemas)
 │   │   ├── oauth-provider.ts       # OAuth 2.1 provider (zero-storage token architecture)
 │   │   ├── token-crypto.ts         # AES-256-GCM token encryption/decryption
 │   │   └── session-context.ts      # AsyncLocalStorage for per-request sessions

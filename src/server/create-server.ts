@@ -1,7 +1,7 @@
 /**
  * MCP Server factory.
  *
- * Creates a fully configured McpServer with all 44 tools registered.
+ * Creates a fully configured McpServer with all registered tools.
  * Used by both stdio (index.ts) and HTTP (http-index.ts) entry points.
  */
 
@@ -70,9 +70,10 @@ import { findProviderTool } from '../tools/find-provider.js';
 import { searchProviderByNameTool } from '../tools/search-provider-by-name.js';
 import { findProviderByLanguageTool } from '../tools/find-provider-by-language.js';
 import { getProviderDetailsTool } from '../tools/get-provider-details.js';
+import { findAccommodationTool } from '../tools/find-accommodation.js';
 
 /**
- * Create a fully configured MCP server with all 44 tools registered.
+ * Create a fully configured MCP server with all registered tools.
  */
 export function createMcpServer(): McpServer {
   const server = new McpServer(
@@ -83,6 +84,7 @@ export function createMcpServer(): McpServer {
     {
       instructions: [
         'You are helping a user access and understand their Alberta health records.',
+        'You can also help them navigate public Alberta care and accommodation resources when they ask for housing, continuing care, dementia-capable accommodation, or accessibility-related placement guidance.',
         '',
         'Medical disclaimer:',
         '• You are NOT a medical professional. Never diagnose or recommend treatments without strong caveats.',
@@ -375,6 +377,31 @@ export function createMcpServer(): McpServer {
     },
     { title: 'Provider Details', readOnlyHint: true, destructiveHint: false },
     getProviderDetailsTool.handler,
+  );
+
+  server.tool(
+    findAccommodationTool.name,
+    findAccommodationTool.description,
+    {
+      housing_goal: z.enum(['care_home', 'health_supports', 'both']).optional().describe('Whether the person is mainly looking for a care home, health/daily activity support, or both.'),
+      urgency: z.enum(['soon', 'within_6_to_12_months', 'within_1_to_2_years', 'exploring']).optional().describe('How soon care or accommodation may be needed.'),
+      has_assisted_living_assessment: z.enum(['yes', 'no', 'not_sure']).optional().describe('Whether Assisted Living Alberta or Continuing Care has already assessed the person.'),
+      daily_living_support: z.enum(['big_difference', 'would_help', 'not_needed', 'not_sure']).optional().describe('How helpful support with meals, laundry, housekeeping, and similar daily living needs would be.'),
+      personal_care_support: z.enum(['big_difference', 'would_help', 'not_needed', 'not_sure']).optional().describe('How helpful support with bathing, dressing, medications, and toileting would be.'),
+      nursing_support: z.enum(['big_difference', 'would_help', 'not_needed', 'not_sure']).optional().describe('How much ongoing nursing or health support may be needed.'),
+      conditions: z.array(z.string()).optional().describe('Known diagnoses or conditions, e.g. ["dementia", "HFpEF", "stroke"].'),
+      medical_status_notes: z.string().optional().describe('Free-form summary of the person’s medical situation, care needs, or caregiver concerns.'),
+      accessibility_needs: z.array(z.string()).optional().describe('Accessibility or accommodation needs, e.g. ["wheelchair accessible", "near elevator", "secure memory care"].'),
+      dementia_support_needed: z.boolean().optional().describe('Set true when dementia-specific support should be considered.'),
+      cognitive_support_needed: z.boolean().optional().describe('Set true when memory, confusion, or cognitive support is needed.'),
+      wheelchair_access_needed: z.boolean().optional().describe('Set true when wheelchair-friendly access is important.'),
+      secure_memory_care_needed: z.boolean().optional().describe('Set true when wandering risk or secure memory care is a concern.'),
+      location: z.string().optional().describe('Preferred city, neighbourhood, or general area.'),
+      postal_code: z.string().optional().describe('Preferred postal code or postal district for the accommodation search.'),
+      radius_km: z.number().min(1).max(100).optional().describe('Preferred search radius in kilometres. Default 25.'),
+    },
+    { title: 'Find Accommodation', readOnlyHint: true, destructiveHint: false },
+    findAccommodationTool.handler,
   );
 
   return server;
