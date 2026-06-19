@@ -27,7 +27,7 @@ The MCP server authenticates with Alberta's SSO (shared across both portals), fe
 
 ### Try It First — Demo Mode
 
-Don't have an Alberta account? Want to see what the extension can do before signing in? **Demo mode** uses a realistic, multi-person sample family so you can explore all 49 tools without any credentials.
+Don't have an Alberta account? Want to see what the extension can do before signing in? **Demo mode** uses a realistic, multi-person sample family so you can explore all 55 tools without any credentials.
 
 After installing the extension, try this conversation:
 
@@ -125,6 +125,19 @@ Here are working examples that demonstrate core functionality:
 | "Show me my blood work trends over the last 3 years for CBC and lipids" | `get_lab_results` (with `test_name` filter) |
 | "Do I have any active referrals or pending orders?" | `mc_get_referrals`, `mc_get_upcoming_orders` |
 
+### Claude Desktop Welcome Flow
+
+On a vague first turn in Claude Desktop such as "help" or "what can you do?", Claude should present this guided menu:
+
+1. Accommodation & Continuing Care
+2. Find Healthcare Services
+3. Appointments & Booking
+4. Medications & Immunizations
+5. Support for Family Members
+6. Ask a Health Question
+
+The `get_welcome_options` tool provides these options and starter prompts in structured form for a consistent native Claude Desktop onboarding experience.
+
 ## Architecture
 
 The MCP server acts as a passthrough to Alberta's public health portals. There is no official API — the REST endpoints were reverse-engineered from the portal web applications. The server authenticates as the user (via browser-based SSO), then makes the same API calls the portals' own frontend JavaScript makes. All data accessed belongs to the authenticated user.
@@ -154,7 +167,7 @@ Claude Desktop ──HTTPS──▶ MCP Server (Azure Canada Central) ──REST
 - **Session:** Zero server-side storage — SSO cookies are encrypted into the OAuth access token itself. The server is fully stateless.
 - **Infrastructure:** Azure Container Apps (Canada Central) — HIA/POPA compliant
 
-Both modes share the same 49 tools and session keepalive logic. Session timeout is ~10 minutes per system. Tools auto-keepalive both MHR and MyChart on each call.
+Both modes share the same 56 tools and session keepalive logic. Session timeout is ~10 minutes per system. Tools auto-keepalive both MHR and MyChart on each call.
 
 ### Auth Flow
 
@@ -176,12 +189,13 @@ myhealthrecords.alberta.ca
 
 Puppeteer handles this automatically. The persistent browser profile at `~/.mhr-records/browser-profile` preserves SSO cookies across sessions, enabling auto-login without re-entering credentials.
 
-## Tools (49)
+## Tools (50)
 
 ### Session Management
 
 | Tool | Description |
 |------|-------------|
+| `get_welcome_options` | Returns the six guided starter options for first-time Claude Desktop conversations |
 | `connect_account` | Opens Chrome for MyAlberta SSO login. Captures and encrypts session cookies for both MHR and MyChart. |
 | `check_connection` | Verifies session is active, returns time remaining. Also serves as keepalive. |
 | `disconnect_account` | Clears stored encrypted session data. |
@@ -253,6 +267,19 @@ Search Alberta's public provider directory at `albertafindaprovider.ca`. These t
 | `get_provider_details` | Full details for a specific clinic, physician, or nurse practitioner by ID |
 | `find_accommodation` | Turn dementia, accessibility, daily-living, nursing, and location needs into Alberta navigator accommodation guidance, suggested questionnaire answers, and likely continuing-care accommodation types |
 
+### Assisted Living Assessment (Public — No Login Required)
+
+These tools add a structured, stateful assessment flow for assisted living and continuing care navigation. They preserve questionnaire state across turns and generate deterministic recommendations from the backend assessment engine.
+
+| Tool | Description |
+|------|-------------|
+| `start_assessment` | Start a new assisted living or continuing care assessment session |
+| `submit_answer` | Submit an answer for the current assessment question and advance the state |
+| `get_next_question` | Return the next required assessment question based on current answers |
+| `get_current_state` | Inspect assessment progress, answers, readiness, and optional trace data |
+| `get_recommendations` | Generate questionnaire-backed recommendations when the assessment is complete |
+| `reset_assessment` | Reset an assessment session back to its starting state |
+
 ### Example Queries
 
 - "Give me a complete health summary — profile, immunizations, medications, and recent labs"
@@ -278,7 +305,7 @@ Search Alberta's public provider directory at `albertafindaprovider.ca`. These t
 ```
 ab-health-mcp/
 ├── src/
-│   ├── index.ts                    # MCP server entry point (stdio transport, 49 tools)
+│   ├── index.ts                    # MCP server entry point (stdio transport, 56 tools)
 │   ├── types.ts                    # TypeScript interfaces for API responses
 │   ├── api/
 │   │   ├── auth-client.ts          # Puppeteer SSO auth with stealth measures
@@ -292,7 +319,7 @@ ab-health-mcp/
 │   │   └── content-helpers.ts      # PDF text extraction + image rendering (mupdf WASM)
 │   ├── server/
 │   │   ├── http-index.ts           # HTTP entry point with OAuth 2.1 + portal modes
-│   │   ├── create-server.ts        # MCP server factory (registers all 49 tools with schemas)
+│   │   ├── create-server.ts        # MCP server factory (registers all 56 tools with schemas)
 │   │   ├── oauth-provider.ts       # OAuth 2.1 provider (zero-storage token architecture)
 │   │   ├── token-crypto.ts         # AES-256-GCM token encryption/decryption
 │   │   └── session-context.ts      # AsyncLocalStorage for per-request sessions

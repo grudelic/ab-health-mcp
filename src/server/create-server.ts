@@ -71,11 +71,37 @@ import { searchProviderByNameTool } from '../tools/search-provider-by-name.js';
 import { findProviderByLanguageTool } from '../tools/find-provider-by-language.js';
 import { getProviderDetailsTool } from '../tools/get-provider-details.js';
 import { findAccommodationTool } from '../tools/find-accommodation.js';
+import { getWelcomeOptionsTool } from '../tools/get-welcome-options.js';
+import { DefaultQuestionnaireEngine } from '../questionnaire/default-engine.js';
+import { AssessmentService } from '../services/assessment/assessment-service.js';
+import { InMemorySessionStore } from '../services/assessment/session-store.js';
+import {
+  getCurrentStateToolSchema,
+  getNextQuestionToolSchema,
+  getRecommendationsToolSchema,
+  resetAssessmentToolSchema,
+  startAssessmentToolSchema,
+  submitAnswerToolSchema,
+} from '../services/assessment/schemas.js';
+import { createGetCurrentStateTool } from '../tools/assessment/get-current-state.js';
+import { createGetNextQuestionTool } from '../tools/assessment/get-next-question.js';
+import { createGetRecommendationsTool } from '../tools/assessment/get-recommendations.js';
+import { createResetAssessmentTool } from '../tools/assessment/reset-assessment.js';
+import { createStartAssessmentTool } from '../tools/assessment/start-assessment.js';
+import { createSubmitAnswerTool } from '../tools/assessment/submit-answer.js';
 
 /**
  * Create a fully configured MCP server with all registered tools.
  */
 export function createMcpServer(): McpServer {
+  const assessmentService = new AssessmentService(new InMemorySessionStore(), new DefaultQuestionnaireEngine());
+  const startAssessmentTool = createStartAssessmentTool(assessmentService);
+  const submitAnswerTool = createSubmitAnswerTool(assessmentService);
+  const getNextQuestionTool = createGetNextQuestionTool(assessmentService);
+  const getCurrentStateTool = createGetCurrentStateTool(assessmentService);
+  const getRecommendationsTool = createGetRecommendationsTool(assessmentService);
+  const resetAssessmentTool = createResetAssessmentTool(assessmentService);
+
   const server = new McpServer(
     {
       name: 'ab-health-mcp',
@@ -85,6 +111,14 @@ export function createMcpServer(): McpServer {
       instructions: [
         'You are helping a user access and understand their Alberta health records.',
         'You can also help them navigate public Alberta care and accommodation resources when they ask for housing, continuing care, dementia-capable accommodation, or accessibility-related placement guidance.',
+        'For a structured step-by-step assisted living or continuing care questionnaire, use the assessment tools to gather only the minimum required information before generating recommendations.',
+        '',
+        'Claude Desktop welcome experience:',
+        '• On a brand-new or vague first turn such as "help", "what can you do?", or "where do I start?", present a short guided menu.',
+        '• The menu should use these six options exactly: 1. Accommodation & Continuing Care 2. Find Healthcare Services 3. Appointments & Booking 4. Medications & Immunizations 5. Support for Family Members 6. Ask a Health Question.',
+        '• Ask the user to reply with a number or describe what they need.',
+        '• You may call get_welcome_options to retrieve the menu and starter prompts in a structured format.',
+        '• After the user chooses an option, move quickly into the relevant tool flow instead of repeating the full menu.',
         '',
         'Medical disclaimer:',
         '• You are NOT a medical professional. Never diagnose or recommend treatments without strong caveats.',
@@ -111,6 +145,7 @@ export function createMcpServer(): McpServer {
   );
 
   // --- Session management tools ---
+  server.tool(getWelcomeOptionsTool.name, getWelcomeOptionsTool.description, {}, { title: 'Welcome Options',readOnlyHint: true, destructiveHint: false }, getWelcomeOptionsTool.handler);
   server.tool(
     connectAccountTool.name,
     connectAccountTool.description,
@@ -377,6 +412,54 @@ export function createMcpServer(): McpServer {
     },
     { title: 'Provider Details', readOnlyHint: true, destructiveHint: false },
     getProviderDetailsTool.handler,
+  );
+
+  server.tool(
+    startAssessmentTool.name,
+    startAssessmentTool.description,
+    startAssessmentToolSchema,
+    { title: 'Start Assessment', readOnlyHint: false, destructiveHint: false },
+    startAssessmentTool.handler,
+  );
+
+  server.tool(
+    submitAnswerTool.name,
+    submitAnswerTool.description,
+    submitAnswerToolSchema,
+    { title: 'Submit Assessment Answer', readOnlyHint: false, destructiveHint: false },
+    submitAnswerTool.handler,
+  );
+
+  server.tool(
+    getNextQuestionTool.name,
+    getNextQuestionTool.description,
+    getNextQuestionToolSchema,
+    { title: 'Next Assessment Question', readOnlyHint: true, destructiveHint: false },
+    getNextQuestionTool.handler,
+  );
+
+  server.tool(
+    getCurrentStateTool.name,
+    getCurrentStateTool.description,
+    getCurrentStateToolSchema,
+    { title: 'Assessment State', readOnlyHint: true, destructiveHint: false },
+    getCurrentStateTool.handler,
+  );
+
+  server.tool(
+    getRecommendationsTool.name,
+    getRecommendationsTool.description,
+    getRecommendationsToolSchema,
+    { title: 'Assessment Recommendations', readOnlyHint: true, destructiveHint: false },
+    getRecommendationsTool.handler,
+  );
+
+  server.tool(
+    resetAssessmentTool.name,
+    resetAssessmentTool.description,
+    resetAssessmentToolSchema,
+    { title: 'Reset Assessment', readOnlyHint: false, destructiveHint: false },
+    resetAssessmentTool.handler,
   );
 
   server.tool(
